@@ -1,0 +1,236 @@
+[
+  {
+    "id": "START",
+    "parentId": null,
+    "type": "start",
+    "text": "Good evening. Let's look at your day. Take a breath.",
+    "options": null,
+    "target": "A1_OPEN",
+    "signal": null
+  },
+  {
+    "id": "A1_OPEN",
+    "parentId": "START",
+    "type": "question",
+    "text": "If you had to summarize the friction today, where was it coming from?",
+    "options": "Mostly from other people or broken processes|A mix, but a lot of it was circumstantial|Honestly, my own bandwidth or execution|It was pretty smooth, no major friction",
+    "target": null,
+    "signal": null
+  },
+  {
+    "id": "A1_D1",
+    "parentId": "A1_OPEN",
+    "type": "decision",
+    "text": null,
+    "options": "answer=Mostly from other people or broken processes|A mix, but a lot of it was circumstantial:A1_Q_EXT;answer=Honestly, my own bandwidth or execution|It was pretty smooth, no major friction:A1_Q_INT",
+    "target": null,
+    "signal": null
+  },
+  {
+    "id": "A1_Q_EXT",
+    "parentId": "A1_D1",
+    "type": "question",
+    "text": "When you hit that external friction today, what was your default reaction?",
+    "options": "I vented about it or waited for a fix|I tried to work around it, even if it was annoying|I just put my head down and suffered through",
+    "target": null,
+    "signal": "axis1:external"
+  },
+  {
+    "id": "A1_Q_INT",
+    "parentId": "A1_D1",
+    "type": "question",
+    "text": "When you realized the friction was internal today, how did you handle it?",
+    "options": "I adjusted my approach and kept going|I paused to figure out what I was missing|I beat myself up about it a bit",
+    "target": null,
+    "signal": "axis1:internal"
+  },
+  {
+    "id": "A1_D2",
+    "parentId": "A1_Q_EXT", 
+    "type": "decision",
+    "text": null,
+    "options": "condition=axis1:internal>0:A1_R_INT;condition=axis1:external>0:A1_R_EXT",
+    "target": null,
+    "signal": null
+  },
+  {
+    "id": "A1_R_INT",
+    "parentId": "A1_D2",
+    "type": "reflection",
+    "text": "You saw your hand in what happened today. That is agency. Even when things were heavy, you recognized you were holding the steering wheel.",
+    "options": "Continue",
+    "target": "BRIDGE_1_2",
+    "signal": null
+  },
+  {
+    "id": "A1_R_EXT",
+    "parentId": "A1_D2",
+    "type": "reflection",
+    "text": "It sounds like you spent a lot of today navigating turbulence you did not create. That is exhausting. But surviving bad weather is still a form of driving.",
+    "options": "Continue",
+    "target": "BRIDGE_1_2",
+    "signal": null
+  },
+  {
+    "id": "BRIDGE_1_2",
+    "parentId": null,
+    "type": "bridge",
+    "text": "Now that we have looked at how you handled the friction, let's shift to how you interacted with the people around you.",
+    "options": null,
+    "target": "A2_OPEN",
+    "signal": null
+  },
+  {
+    "id": "A2_OPEN",
+    "parentId": "BRIDGE_1_2",
+    "type": "question",
+    "text": "Think about your most significant interaction with a colleague today. What was the underlying theme?",
+    "options": "I was helping or teaching them|We collaborated equally to get something done|I needed their help to move forward|I felt overlooked or unsupported",
+    "target": null,
+    "signal": null
+  },
+  {
+    "id": "A2_D1",
+    "parentId": "A2_OPEN",
+    "type": "decision",
+    "text": null,
+    "options": "answer=I was helping or teaching them|We collaborated equally to get something done:A2_Q_CONTRIB;answer=I needed their help to move forward|I felt overlooked or unsupported:A2_Q_ENTITLE",
+    "target": null,
+    "signal": null
+  },
+  {
+    "id": "A2_Q_CONTRIB",
+    "parentId": "A2_D1",
+    "type": "question",
+    "text": "When you put in that effort for others today, how did it feel?",
+    "options": "Energizing, I like being useful|Just part of the job honestly|A bit draining but necessary",
+    "target": null,
+    "signal": "axis2:contribution"
+  },
+  {
+    "id": "A2_Q_ENTITLE",
+    "parentId": "A2_D1",
+    "type": "question",
+    "text": "When you felt that friction or need for support, what was the core frustration?",
+    "options": "I felt my prior hard work was not being recognized|I felt like I was carrying an unfair share of the burden|It just slowed down the actual work we needed to do",
+    "target": null,
+    "signal": "axis2:entitlement"
+  },
+  {
+    "id": "A2_D2",
+    "parentId": "A2_Q_ENTITLE", 
+    "type": "decision",
+    "text": null,
+    "options": "condition=axis2:contribution>0:A2_R_CONTRIB;condition=axis2:entitlement>0:A2_R_ENTITLE",
+    "target": null,
+    "signal": null
+  },
+  {
+    "id": "A2_R_CONTRIB",
+    "parentId": "A2_D2",
+    "type": "reflection",
+    "text": "You spent a good chunk of today giving. That effort matters.",
+    "options": "Continue",
+    "target": "BRIDGE_2_3",
+    "signal": null
+  },
+  {
+    "id": "A2_R_ENTITLE",
+    "parentId": "A2_D2",
+    "type": "reflection",
+    "text": "It is human to want fairness. Recognizing that frustration is the first step.",
+    "options": "Continue",
+    "target": "BRIDGE_2_3",
+    "signal": null
+  },
+  {
+    "id": "BRIDGE_2_3",
+    "parentId": null,
+    "type": "bridge",
+    "text": "Final step: let's look at the bigger picture of today.",
+    "options": null,
+    "target": "A3_OPEN",
+    "signal": null
+  },
+  {
+    "id": "A3_OPEN",
+    "parentId": "BRIDGE_2_3",
+    "type": "question",
+    "text": "When you think about the most stressful moment of your day, who was at the center of that stress?",
+    "options": "Honestly, just me|My immediate team|A specific colleague who was struggling|The client or end-user",
+    "target": null,
+    "signal": null
+  },
+  {
+    "id": "A3_D1",
+    "parentId": "A3_OPEN",
+    "type": "decision",
+    "text": null,
+    "options": "answer=Honestly, just me:A3_Q_SELF;answer=My immediate team|A specific colleague who was struggling|The client or end-user:A3_Q_ALTRO",
+    "target": null,
+    "signal": null
+  },
+  {
+    "id": "A3_Q_SELF",
+    "parentId": "A3_D1",
+    "type": "question",
+    "text": "How does your stress today connect to the broader team goals?",
+    "options": "It is a bottleneck for others|It is just my piece to carry|I have not thought about it",
+    "target": null,
+    "signal": "axis3:self"
+  },
+  {
+    "id": "A3_Q_ALTRO",
+    "parentId": "A3_D1",
+    "type": "question",
+    "text": "You were carrying stress for others today. How do you feel about holding that weight?",
+    "options": "Glad I could shield them|It is my responsibility|A bit resentful honestly",
+    "target": null,
+    "signal": "axis3:altro"
+  },
+  {
+    "id": "A3_D2",
+    "parentId": "A3_Q_ALTRO",
+    "type": "decision",
+    "text": null,
+    "options": "condition=axis3:self>0:A3_R_SELF;condition=axis3:altro>0:A3_R_ALTRO",
+    "target": null,
+    "signal": null
+  },
+  {
+    "id": "A3_R_SELF",
+    "parentId": "A3_D2",
+    "type": "reflection",
+    "text": "It is natural to focus inward when things get tough. Expanding your radius can make the burden feel lighter.",
+    "options": "Continue",
+    "target": "SUMMARY",
+    "signal": null
+  },
+  {
+    "id": "A3_R_ALTRO",
+    "parentId": "A3_D2",
+    "type": "reflection",
+    "text": "Your radius of concern is wide. That is true leadership.",
+    "options": "Continue",
+    "target": "SUMMARY",
+    "signal": null
+  },
+  {
+    "id": "SUMMARY",
+    "parentId": null,
+    "type": "summary",
+    "text": "That is the end of our reflection. You navigated today. Rest up.",
+    "options": "End Session",
+    "target": "END",
+    "signal": null
+  },
+  {
+    "id": "END",
+    "parentId": "SUMMARY",
+    "type": "end",
+    "text": "See you tomorrow.",
+    "options": null,
+    "target": null,
+    "signal": null
+  }
+]

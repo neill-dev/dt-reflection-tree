@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>DT Reflection Agent - Web UI</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #121212; color: #e0e0e0; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        #app { background: #1e1e1e; padding: 2.5rem; border-radius: 12px; box-shadow: 0 10px 40px rgba(0,0,0,0.6); width: 90%; max-width: 500px; text-align: center; border: 1px solid #333; }
+        .btn { background: #2b5c8f; border: none; color: white; padding: 14px; margin: 10px 0; border-radius: 8px; cursor: pointer; transition: 0.2s; font-size: 1rem; width: 100%; display: block; }
+        .btn:hover { background: #3a7bc0; transform: translateY(-2px); }
+        .reflection { color: #81c784; font-style: italic; line-height: 1.6; font-size: 1.1rem; }
+        .summary { color: #64b5f6; font-weight: bold; font-size: 1.2rem; }
+        #options { margin-top: 25px; }
+        h2 { margin-bottom: 1.5rem; line-height: 1.4; font-weight: 400; min-height: 80px; }
+    </style>
+</head>
+<body>
+
+<div id="app">
+    <h2 id="text">Initializing...</h2>
+    <div id="options"></div>
+</div>
+
+<script>
+const treeData = [
+  {"id": "START", "type": "start", "text": "Good evening. Let's look at your day. Take a breath.", "target": "A1_OPEN"},
+  {"id": "A1_OPEN", "type": "question", "text": "If you had to summarize the friction today, where was it coming from?", "options": "Mostly from other people or broken processes|A mix, but circumstantial|Honestly, my own bandwidth|It was pretty smooth"},
+  {"id": "A1_D1", "type": "decision", "options": "answer=Mostly from other people or broken processes|A mix, but circumstantial:A1_Q_EXT;answer=Honestly, my own bandwidth|It was pretty smooth:A1_Q_INT"},
+  {"id": "A1_Q_EXT", "type": "question", "text": "When you hit that external friction today, what was your reaction?", "options": "I vented or waited for a fix|I tried to work around it|I just suffered through", "signal": "axis1:external"},
+  {"id": "A1_Q_INT", "type": "question", "text": "When the friction was internal today, how did you handle it?", "options": "I adjusted and kept going|I paused to figure it out|I beat myself up a bit", "signal": "axis1:internal"},
+  {"id": "A1_D2", "type": "decision", "options": "condition=axis1:internal>0:A1_R_INT;condition=axis1:external>0:A1_R_EXT"},
+  {"id": "A1_R_INT", "type": "reflection", "text": "You saw your hand in what happened today. That is agency. You held the steering wheel.", "target": "BRIDGE_1_2"},
+  {"id": "A1_R_EXT", "type": "reflection", "text": "You spent today navigating turbulence you did not create. Surviving is a form of driving.", "target": "BRIDGE_1_2"},
+  {"id": "BRIDGE_1_2", "type": "bridge", "text": "Let's shift to how you interacted with others today.", "target": "A2_OPEN"},
+  {"id": "A2_OPEN", "type": "question", "text": "What was the theme of your most significant interaction today?", "options": "I was helping or teaching|We collaborated equally|I needed their help|I felt unsupported"},
+  {"id": "A2_D1", "type": "decision", "options": "answer=I was helping or teaching|We collaborated equally:A2_Q_CONTRIB;answer=I needed their help|I felt unsupported:A2_Q_ENTITLE"},
+  {"id": "A2_Q_CONTRIB", "type": "question", "text": "How did giving that effort feel?", "options": "Energizing|Just part of the job|A bit draining", "signal": "axis2:contribution"},
+  {"id": "A2_Q_ENTITLE", "type": "question", "text": "When you felt unsupported, what was the core frustration?", "options": "Not recognized|Unfair share of burden|Slowed down the work", "signal": "axis2:entitlement"},
+  {"id": "A2_D2", "type": "decision", "options": "condition=axis2:contribution>0:A2_R_CONTRIB;condition=axis2:entitlement>0:A2_R_ENTITLE"},
+  {"id": "A2_R_CONTRIB", "type": "reflection", "text": "You spent a good chunk of today giving. That effort matters.", "target": "BRIDGE_2_3"},
+  {"id": "A2_R_ENTITLE", "type": "reflection", "text": "It is human to want fairness. Recognizing that is the first step.", "target": "BRIDGE_2_3"},
+  {"id": "BRIDGE_2_3", "type": "bridge", "text": "Final step: let's look at the big picture.", "target": "A3_OPEN"},
+  {"id": "A3_OPEN", "type": "question", "text": "Who was at the center of today's most stressful moment?", "options": "Honestly, just me|My immediate team|A colleague in need|The client or end-user"},
+  {"id": "A3_D1", "type": "decision", "options": "answer=Honestly, just me:A3_Q_SELF;answer=My immediate team|A colleague in need|The client or end-user:A3_Q_ALTRO"},
+  {"id": "A3_Q_SELF", "type": "question", "text": "How does your stress connect to broader team goals?", "options": "Bottleneck for others|Just my piece to carry|I haven't thought about it", "signal": "axis3:self"},
+  {"id": "A3_Q_ALTRO", "type": "question", "text": "How do you feel about holding weight for others today?", "options": "Glad to shield them|My responsibility|A bit resentful", "signal": "axis3:altro"},
+  {"id": "A3_D2", "type": "decision", "options": "condition=axis3:self>0:A3_R_SELF;condition=axis3:altro>0:A3_R_ALTRO"},
+  {"id": "A3_R_SELF", "type": "reflection", "text": "Focusing inward is natural. Widening your radius can lighten the load.", "target": "SUMMARY"},
+  {"id": "A3_R_ALTRO", "type": "reflection", "text": "Your radius of concern is wide. That is true leadership.", "target": "SUMMARY"},
+  {"id": "SUMMARY", "type": "summary", "text": "Reflection complete. You navigated today. Rest up.", "target": "END"},
+  {"id": "END", "type": "end", "text": "See you tomorrow."}
+];
+
+let state = {};
+let currentId = "START";
+const tree = Object.fromEntries(treeData.map(n => [n.id, n]));
+
+function renderNode() {
+    const node = tree[currentId];
+    const textEl = document.getElementById('text');
+    const optionsEl = document.getElementById('options');
+    optionsEl.innerHTML = '';
+    textEl.innerText = node.text;
+    
+    if (node.type === 'reflection') textEl.className = 'reflection';
+    else if (node.type === 'summary' || node.type === 'end') textEl.className = 'summary';
+    else textEl.className = '';
+
+    if (node.type === 'question') {
+        node.options.split('|').forEach(opt => {
+            const btn = document.createElement('button');
+            btn.className = 'btn';
+            btn.innerText = opt;
+            btn.onclick = () => {
+                state[`${currentId}.answer`] = opt;
+                if (node.signal) state[node.signal] = (state[node.signal] || 0) + 1;
+                // Move to Decision Node
+                currentId = treeData[treeData.indexOf(node) + 1].id;
+                renderNode();
+            };
+            optionsEl.appendChild(btn);
+        });
+    } else if (node.type === 'decision') {
+        const rules = node.options.split(';');
+        let next = null;
+        for (let rule of rules) {
+            const [cond, target] = rule.includes('answer=') ? rule.split(':') : rule.split(/:(?=[^:]+$)/);
+            if (rule.startsWith('answer=')) {
+                let parentId = node.id.split('_')[0] + "_OPEN";
+                if (state[`${parentId}.answer`] && cond.replace('answer=', '').split('|').includes(state[`${parentId}.answer`])) {
+                    next = target; break;
+                }
+            } else if (rule.startsWith('condition=')) {
+                const [sig, val] = cond.replace('condition=', '').split('>');
+                if ((state[sig] || 0) > parseInt(val)) { next = target; break; }
+            }
+        }
+        currentId = next;
+        renderNode();
+    } else if (node.type === 'end') {
+        const btn = document.createElement('button');
+        btn.className = 'btn';
+        btn.innerText = 'Restart Session';
+        btn.onclick = () => { state = {}; currentId = "START"; renderNode(); };
+        optionsEl.appendChild(btn);
+    } else {
+        const btn = document.createElement('button');
+        btn.className = 'btn';
+        btn.innerText = 'Continue';
+        btn.onclick = () => { currentId = node.target; renderNode(); };
+        optionsEl.appendChild(btn);
+    }
+}
+renderNode();
+</script>
+</body>
+</html>
